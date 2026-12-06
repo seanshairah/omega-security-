@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db, usesNeonHttp } from "@/lib/db";
 import { checkEnv } from "@/lib/env-check";
 import { schedulerStatus } from "@/lib/automation/scheduler";
+import { describeDbError } from "@/lib/db-error";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,7 @@ export async function GET() {
     await db.$queryRaw`SELECT 1`;
     database = { ok: true, ms: Date.now() - started };
   } catch (e) {
-    database = { ok: false, error: (e as Error).message.split("\n")[0].slice(0, 200) };
+    database = { ok: false, error: describeDbError(e) };
   }
   // When the engine last ran. Five minutes behind means arrival texts and shift-start checks are late.
   const scheduler = database.ok ? await schedulerStatus() : null;
